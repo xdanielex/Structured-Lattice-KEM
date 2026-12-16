@@ -24,29 +24,33 @@ The theoretical foundations and full technical specifications of this research h
 Rufo, D. (2026). A Post-Quantum Key Encapsulation Mechanism Based on Structured Lattice Decoding. Zenodo. https://doi.org/10.5281/zenodo.20282875
 
 ## 💻 Usage Guide (Windows 11 64-bit)
-The executable td53_full_msvc_A2.exe implements the protocol using the optimized parameters (Rrep = 18, WMAX = 60, TOPK = 4) discussed in the paper.
+The executable kem-windows-x86_64.exe implements the protocol using the optimized parameters (Rrep = 18, WMAX = 60, TOPK = 4) discussed in the paper.
 
 ### 1. Key Generation
 Generate the public and secret key pair:
-./td53_full_msvc_A2.exe keygen alice.pk alice.sk
+./kem-windows-x86_64.exe keygen alice.pk alice.sk
 
 ### 2. Encapsulation & Decapsulation
 Generate a shared secret and recover it:
 
 # Sender: generates ciphertext (ct.bin) and shared key (key_sender.raw)
-./td53_full_msvc_A2.exe encapsulate alice.pk ct.bin key_sender.raw
+./kem-windows-x86_64.exe encapsulate alice.pk ct.bin key_sender.raw
 
 # Receiver: recovers the shared key from the ciphertext
-./td53_full_msvc_A2.exe decapsulate alice.sk ct.bin key_receiver.raw
+./kem-windows-x86_64.exe decapsulate alice.sk ct.bin key_receiver.raw
 
 ### 3. File Encryption & Decryption
 Example of encrypting a file using the public key:
 
 # Encrypt the file
-./td53_full_msvc_A2.exe encrypt-file alice.pk file.bin file.enc
+./kem-windows-x86_64.exe encrypt-file alice.pk file.bin file.enc
 
 # Decrypt the file
-./td53_full_msvc_A2.exe decrypt-file alice.sk alice.pk file.enc file_decrypted.bin
+./kem-windows-x86_64.exe decrypt-file alice.sk alice.pk file.enc file_decrypted.bin
+
+## Update 2026-12-16 — FO decapsulation hardening
+
+The Windows evaluation executable has been updated (kem-windows-x86_64.exe, replacing td53_full_msvc_A2.exe) with side-channel hardening of the Fujisaki-Okamoto decapsulation path, fixing three issues: the re-encrypted ciphertext was compared with a non-constant-time equality check, the decoding-candidate scan exited early on the matching candidate, and the implicit-rejection secret was derived from a reproducible zero key. The comparison is now constant-time, there is no early exit while scanning decoding candidates, and the implicit-rejection secret is bound to the secret key. Parameters, key/ciphertext formats and the valid shared-secret derivation are unchanged: keys and ciphertexts produced by the previous executable decapsulate identically. Decapsulation is about 23% slower (~151 ms vs ~122 ms in our test), the cost of processing every candidate. This is pre-audit hardening, not a formal constant-time guarantee: total time can still vary with the number of decoding candidates, which remains audit material.
 
 ---
 
