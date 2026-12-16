@@ -50,7 +50,29 @@ kem-windows-x86_64.exe decrypt-file alice.sk alice.pk file.enc file_decrypted.bi
 
 ### Linux
 
-A Linux x86-64 executable, `kem-linux-x86_64`, is also provided. It requires the OpenSSL 3 runtime. Use the same commands as above, replacing `kem-windows-x86_64.exe` with `./kem-linux-x86_64` (for example `./kem-linux-x86_64 keygen alice.pk alice.sk`). If needed, make it executable first with `chmod +x kem-linux-x86_64`.
+A Linux x86-64 executable, `kem-linux-x86_64`, is also provided. It requires the OpenSSL 3 runtime. If needed, make it executable first with `chmod +x kem-linux-x86_64`.
+
+#### 1. Key Generation
+Generate the public and secret key pair:
+./kem-linux-x86_64 keygen alice.pk alice.sk
+
+#### 2. Encapsulation & Decapsulation
+Generate a shared secret and recover it:
+
+# Sender: generates ciphertext (ct.bin) and shared key (key_sender.raw)
+./kem-linux-x86_64 encapsulate alice.pk ct.bin key_sender.raw
+
+# Receiver: recovers the shared key from the ciphertext
+./kem-linux-x86_64 decapsulate alice.sk ct.bin key_receiver.raw
+
+#### 3. File Encryption & Decryption
+Example of encrypting a file using the public key:
+
+# Encrypt the file
+./kem-linux-x86_64 encrypt-file alice.pk file.bin file.enc
+
+# Decrypt the file
+./kem-linux-x86_64 decrypt-file alice.sk alice.pk file.enc file_decrypted.bin
 
 ## Update 2026-12-16 — FO decapsulation hardening
 
