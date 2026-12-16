@@ -48,6 +48,10 @@ Example of encrypting a file using the public key:
 # Decrypt the file
 ./kem-windows-x86_64.exe decrypt-file alice.sk alice.pk file.enc file_decrypted.bin
 
+### Linux
+
+A Linux x86-64 executable, `kem-linux-x86_64`, is also provided. It requires the OpenSSL 3 runtime. Use the same commands as above, replacing `./kem-windows-x86_64.exe` with `./kem-linux-x86_64` (for example `./kem-linux-x86_64 keygen alice.pk alice.sk`). If needed, make it executable first with `chmod +x kem-linux-x86_64`.
+
 ## Update 2026-12-16 — FO decapsulation hardening
 
 The Windows evaluation executable has been updated (kem-windows-x86_64.exe, replacing td53_full_msvc_A2.exe) with side-channel hardening of the Fujisaki-Okamoto decapsulation path, fixing three issues: the re-encrypted ciphertext was compared with a non-constant-time equality check, the decoding-candidate scan exited early on the matching candidate, and the implicit-rejection secret was derived from a reproducible zero key. The comparison is now constant-time, there is no early exit while scanning decoding candidates, and the implicit-rejection secret is bound to the secret key. Parameters, key/ciphertext formats and the valid shared-secret derivation are unchanged: keys and ciphertexts produced by the previous executable decapsulate identically. Decapsulation is about 23% slower (~151 ms vs ~122 ms in our test), the cost of processing every candidate. This is pre-audit hardening, not a formal constant-time guarantee: total time can still vary with the number of decoding candidates, which remains audit material.
